@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>401k FUND SCOUT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9eef3 0%, #dce3ec 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(46, 125, 230, 0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #1a5bbf;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(46, 125, 230, 0.2);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1F2A44, #2C3E66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .subhead {
+            color: #4a5b7a;
+            font-size: 1rem;
+            font-weight: 500;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.02);
+            padding: 1.8rem 2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 24px 42px -16px rgba(0, 0, 0, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 36px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #2c3e66;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 24px;
+            background: #fefefe;
+            transition: all 0.2s;
+            font-family: inherit;
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #2e7de6;
+            box-shadow: 0 0 0 3px rgba(46, 125, 230, 0.2);
+            background: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #1f3b6b, #2c5282);
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 6px 14px rgba(44, 82, 130, 0.25);
+            font-family: inherit;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(105deg, #153157, #1f4270);
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            padding: 0.9rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: inherit;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+        }
+
+        .action-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .action-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.9rem 1.6rem;
+            border-radius: 48px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            font-family: inherit;
+            background: rgba(255,255,255,0.9);
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.15);
+        }
+
+        .info-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            flex: 1;
+            min-width: 200px;
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 1.4rem 1.6rem;
+            transition: all 0.25s;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+        }
+
+        .info-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f2b3f;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card p {
+            color: #4a627a;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .info-badge {
+            font-size: 0.7rem;
+            background: #eef2ff;
+            color: #1e4a76;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 0.8rem;
+        }
+
+        .result-preview {
+            margin-top: 2rem;
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 0.2rem;
+            transition: all 0.2s;
+        }
+
+        .participant-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.2rem 1.6rem;
+            margin: 0.8rem;
+            border-left: 6px solid #2e7de6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .participant-info .name {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #0b2b42;
+        }
+
+        .participant-info .details {
+            font-size: 0.8rem;
+            color: #5b6e8c;
+            margin-top: 4px;
+        }
+
+        .service-tag {
+            background: #eef2ff;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1e4a76;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6f7d95;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293bdd;
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 9999;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-message.success {
+            background: #2c6e2cdd;
+        }
+
+        .toast-message.error {
+            background: #dc2626dd;
+        }
+
+        .toast-message.info {
+            background: #2c5282dd;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1f3b6b;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #1e293b;
+        }
+
+        .modal-body {
+            margin: 1rem 0;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-badge {
+            background: linear-gradient(135deg, #e0e7ff, #f1f5f9);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #2c5282;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .glass-card, .search-card {
+                padding: 1.3rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .participant-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="hero-section">
+        <div class="hero-badge">⚡401k RETIREMENT FUND SCOUT INTELLIGENCE</div>
+        <h1>401(k) FUND SCOUT</h1>
+        <div class="subhead">Locate & manage retirement plan participants · Instant visibility</div>
+    </div>
+
+    <!-- MAIN SEARCH CARD -->
+    <div class="search-card glass-card">
+        <form id="searchForm">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>📛 Full legal name</label>
+                    <input type="text" name="name" class="input-field" placeholder="e.g., John Smith" required id="participantName">
+                </div>
+                <div class="input-group">
+                    <label>🔒 SSN (full or last 4)</label>
+                    <input type="text" name="ssn" class="input-field" placeholder="123-45-6789 or last 4 digits" required id="participantSSN">
+                </div>
+                <div class="input-group">
+                    <label>🎂 Date of birth</label>
+                    <input type="text" name="dob" class="input-field" placeholder="YYYY-MM-DD" required id="participantDOB">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <button type="button" class="btn-secondary" id="clearBtn">
+                    <span>🗑️</span> Clear
+                </button>
+                <button type="submit" class="btn-primary" id="searchBtn">
+                    <span>🔍</span> Search participant
+                </button>
+            </div>
+        </form>
+
+        <!-- Result area -->
+        <div id="liveResultArea" class="result-preview" style="display: none;"></div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-grid">
+        <a href="/bulk-search" class="action-btn" id="bulkSearchBtn">
+            <span class="emoji">📦</span> Bulk Search
+        </a>
+        <a href="/dashboard" class="action-btn" id="dashboardBtn">
+            <span class="emoji">📊</span> View Dashboard
+        </a>
+        <button class="action-btn" id="mockDemoBtn" type="button">
+            <span class="emoji">🎲</span> Try sample participant
+        </button>
+        <button class="action-btn" id="refreshRecentBtn" type="button">
+            <span class="emoji">🔄</span> Refresh Recent
+        </button>
+    </div>
+
+    <!-- Info cards -->
+    <div class="info-cards">
+        <div class="info-card">
+            <h3>📈 98% Match Rate</h3>
+            <p>Advanced participant matching algorithm with real-time plan data via DOL API.</p>
+            <div class="info-badge">AI-enhanced</div>
+        </div>
+        <div class="info-card">
+            <h3>📦 Bulk Search</h3>
+            <p>Upload CSV/Excel files to search multiple participants at once. Download results instantly.</p>
+            <div class="info-badge">Batch Processing</div>
+        </div>
+        <div class="info-card">
+            <h3>🔐 Secure Vault</h3>
+            <p>End-to-end encrypted PII & role-based access controls with audit logging.</p>
+            <div class="info-badge">SOC2 Type II</div>
+        </div>
+    </div>
+
+    <!-- Recent participants preview -->
+    <div style="margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 1rem;">
+            <h2 style="font-size: 1.4rem; font-weight: 600; color: #1f2f48;">📌 Recent participants</h2>
+            <span class="stat-badge" id="participantCount">Loading...</span>
+        </div>
+        <div class="info-cards" style="margin-top: 0;" id="recentParticipantsContainer">
+            <div style="text-align: center; padding: 2rem; color: #6f7d95;">Loading recent participants...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for participant details -->
+<div id="participantModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div class="modal-header" id="modalTitle">Participant Details</div>
+        <div class="modal-body" id="modalBody">
+            Loading...
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentParticipantId = null;
+
+    function showToast(message, type = 'info') {
+        const existingToast = document.querySelector('.toast-message');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast-message';
+        if (type === 'success') toast.classList.add('success');
+        if (type === 'error') toast.classList.add('error');
+        if (type === 'info') toast.classList.add('info');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function formatSSN(ssn) {
+        if (!ssn) return 'N/A';
+        if (ssn.length === 4) return `***-**-${ssn}`;
+        if (ssn.length === 9) return `${ssn.slice(0,3)}-${ssn.slice(3,5)}-${ssn.slice(5)}`;
+        return ssn;
+    }
+
+    function renderParticipantCard(data) {
+        const participantData = data.participant_data || {};
+        const serviceData = data.service_providers || {};
+        
+        return `
+            <div class="participant-card" data-participant-id="${data.participant_id}" style="background: white; border-radius: 24px; border-left: 6px solid #2e7de6; margin: 12px 0;">
+                <div class="participant-info">
+                    <div class="name">✨ ${escapeHtml(data.name || 'N/A')}</div>
+                    <div class="details">
+                        DOB: ${escapeHtml(data.dob || 'N/A')} · 
+                        SSN: ${escapeHtml(formatSSN(data.ssn || 'N/A'))} · 
+                        Plan ID: ${escapeHtml(participantData.plan_id || 'N/A')}
+                    </div>
+                    <div class="details" style="margin-top: 8px;">
+                        <strong>Personal Info:</strong> ${escapeHtml(participantData.personal_info || 'N/A')}
+                    </div>
+                    <div class="details">
+                        <strong>Financial Details:</strong> ${escapeHtml(participantData.financial_details || 'N/A')}
+                    </div>
+                    <div class="details">
+                        <strong>Activity Records:</strong> ${escapeHtml(participantData.activity_records || 'N/A')}
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div class="service-tag">
+                        🏢 ${escapeHtml(serviceData.service_provider || 'Unknown Provider')}
+                    </div>
+                    <button class="btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.75rem;" onclick="viewParticipantDetails(${data.participant_id})">
+                        View Details →
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function showSearchResult(data) {
+        const resultDiv = document.getElementById('liveResultArea');
+        if (!resultDiv) return;
+        
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <div style="padding: 0.5rem 0 0.2rem 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <span style="font-weight:700; font-size:0.9rem;">✅ Participant Found</span>
+                    <span style="font-size:0.7rem; background:#e2f0e8; padding:0.2rem 0.7rem; border-radius:30px;">verified via DOL API</span>
+                </div>
+                ${renderParticipantCard(data)}
+                <div style="font-size:0.7rem; text-align:right; color:#4c6f8c; margin-top:0.3rem;">
+                    Data retrieved from Department of Labor API · Record retention active
+                </div>
+            </div>
+        `;
+    }
+
+    function showNoResultMessage(name, ssn, dob) {
+        const resultDiv = document.getElementById('liveResultArea');
+        if (!resultDiv) return;
+        
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <div class="empty-state" style="background:#fff3e8; border-radius: 28px; margin: 0.5rem; padding: 1rem;">
+                <span style="font-size:1.5rem;">🔍</span>
+                <p style="margin-top: 0.5rem; font-weight: 500;">No participant found for <strong>${escapeHtml(name)}</strong></p>
+                <p style="font-size:0.8rem;">DOB: ${escapeHtml(dob)} · SSN: ${escapeHtml(formatSSN(ssn))}</p>
+                <p style="font-size:0.8rem; margin-top: 0.5rem;">Possible reasons:</p>
+                <ul style="font-size:0.8rem; text-align: left; margin-top: 0.5rem;">
+                    <li>Information doesn't match records</li>
+                    <li>Participant not in DOL database</li>
+                    <li>Try using the Bulk Search feature</li>
+                </ul>
+                <button class="action-btn" id="tryBulkHint" style="margin-top: 12px; background:#f1f5f9;">📦 Go to Bulk Search</button>
+            </div>
+        `;
+        
+        const hintBtn = document.getElementById('tryBulkHint');
+        if (hintBtn) {
+            hintBtn.addEventListener('click', () => {
+                window.location.href = '/bulk-search';
+            });
+        }
+    }
+
+    async function searchParticipant(name, ssn, dob) {
+        const searchBtn = document.getElementById('searchBtn');
+        const originalText = searchBtn.innerHTML;
+        
+        searchBtn.disabled = true;
+        searchBtn.innerHTML = '<span class="loading-spinner"></span> Searching DOL API...';
+        
+        try {
+            const response = await fetch('/api/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name, ssn, dob })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showSearchResult(data);
+                showToast(`✅ Participant ${data.name} found successfully!`, 'success');
+                await loadRecentParticipants();
+                
+                // Scroll to result
+                document.getElementById('liveResultArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                showNoResultMessage(name, ssn, dob);
+                showToast(data.message || 'No participant found matching the criteria', 'error');
+            }
+        } catch (error) {
+            console.error('Search error:', error);
+            showNoResultMessage(name, ssn, dob);
+            showToast('Error connecting to server. Please check if the server is running.', 'error');
+        } finally {
+            searchBtn.disabled = false;
+            searchBtn.innerHTML = originalText;
+        }
+    }
+
+    async function viewParticipantDetails(participantId) {
+        const modal = document.getElementById('participantModal');
+        const modalBody = document.getElementById('modalBody');
+        
+        modal.style.display = 'flex';
+        modalBody.innerHTML = '<div style="text-align: center;">Loading participant details...</div>';
+        
+        try {
+            const response = await fetch(`/api/participant-data/${participantId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const p = data.participant;
+                modalBody.innerHTML = `
+                    <div style="margin-bottom: 1rem;">
+                        <strong>Name:</strong> ${escapeHtml(p.name)}<br>
+                        <strong>SSN:</strong> ${escapeHtml(formatSSN(p.ssn))}<br>
+                        <strong>DOB:</strong> ${escapeHtml(p.dob)}<br>
+                        <strong>Plan ID:</strong> ${escapeHtml(p.plan_id)}<br>
+                        <strong>Service Provider:</strong> ${escapeHtml(p.service_provider)}<br>
+                    </div>
+                    <hr style="margin: 1rem 0;">
+                    <div>
+                        <strong>Personal Information:</strong><br>
+                        ${escapeHtml(p.personal_info)}<br><br>
+                        <strong>Financial Details:</strong><br>
+                        ${escapeHtml(p.financial_details)}<br><br>
+                        <strong>Activity Records:</strong><br>
+                        ${escapeHtml(p.activity_records)}<br>
+                    </div>
+                    ${data.provider.registration_url ? `
+                        <hr style="margin: 1rem 0;">
+                        <div>
+                            <strong>Provider Links:</strong><br>
+                            <a href="${data.provider.registration_url}" target="_blank" style="color: #2c5282;">Register with ${data.provider.name}</a><br>
+                            <a href="${data.provider.login_url}" target="_blank" style="color: #2c5282;">Login to ${data.provider.name}</a>
+                        </div>
+                    ` : ''}
+                    ${data.credentials.suggested_usernames.length ? `
+                        <hr style="margin: 1rem 0;">
+                        <div>
+                            <strong>Suggested Usernames:</strong><br>
+                            ${data.credentials.suggested_usernames.map(u => `<span class="stat-badge" style="margin: 0.2rem; display: inline-block;">${escapeHtml(u)}</span>`).join('')}
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                            <strong>Suggested Passwords:</strong><br>
+                            ${data.credentials.suggested_passwords.map(p => `<span class="stat-badge" style="margin: 0.2rem; display: inline-block;">${escapeHtml(p)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                `;
+                document.getElementById('modalTitle').innerHTML = `Participant: ${escapeHtml(p.name)}`;
+            } else {
+                modalBody.innerHTML = `<div style="color: red;">Error: ${data.message}</div>`;
+            }
+        } catch (error) {
+            modalBody.innerHTML = `<div style="color: red;">Error loading participant details: ${error.message}</div>`;
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('participantModal').style.display = 'none';
+    }
+
+    async function loadRecentParticipants() {
+        const container = document.getElementById('recentParticipantsContainer');
+        const countSpan = document.getElementById('participantCount');
+        
+        try {
+            const response = await fetch('/api/participants?limit=5');
+            const data = await response.json();
+            const participants = data.participants || [];
+            const total = data.total || 0;
+            
+            countSpan.textContent = `${total} total participants`;
+            
+            if (participants.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6f7d95;">No participants found in database. Try searching for a participant above!</div>';
+                return;
+            }
+            
+            container.innerHTML = participants.map(p => `
+                <div class="participant-card" style="background: white; border-radius: 24px; border-left-color: #407bcf; cursor: pointer;" 
+                     onclick="fillAndSearch('${escapeHtml(p.name).replace(/'/g, "\\'")}', '${escapeHtml(p.ssn).replace(/'/g, "\\'")}', '${escapeHtml(p.dob).replace(/'/g, "\\'")}')">
+                    <div class="participant-info">
+                        <div class="name">👤 ${escapeHtml(p.name)}</div>
+                        <div class="details">DOB: ${escapeHtml(p.dob)} · SSN: ${escapeHtml(formatSSN(p.ssn))}</div>
+                        <div class="details" style="font-size: 0.7rem;">Searched: ${new Date(p.search_timestamp).toLocaleDateString()}</div>
+                    </div>
+                    <div class="service-tag">🏢 ${escapeHtml(p.service_provider || 'Unknown')}</div>
+                </div>
+            `).join('');
+            
+        } catch (error) {
+            console.error('Error loading recent participants:', error);
+            container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6f7d95;">Error loading participants. Make sure the server is running.</div>';
+            countSpan.textContent = 'Error loading count';
+        }
+    }
+
+    function fillAndSearch(name, ssn, dob) {
+        document.getElementById('participantName').value = name;
+        document.getElementById('participantSSN').value = ssn;
+        document.getElementById('participantDOB').value = dob;
+        searchParticipant(name, ssn, dob);
+    }
+
+    // Form submission
+    const form = document.getElementById('searchForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nameInput = document.getElementById('participantName');
+            const ssnInput = document.getElementById('participantSSN');
+            const dobInput = document.getElementById('participantDOB');
+            
+            const nameVal = nameInput ? nameInput.value.trim() : '';
+            const ssnVal = ssnInput ? ssnInput.value.trim() : '';
+            const dobVal = dobInput ? dobInput.value.trim() : '';
+            
+            if (!nameVal || !ssnVal || !dobVal) {
+                showToast('Please fill out all fields (Name, SSN, DOB) to search participant records.', 'error');
+                return;
+            }
+            
+            // Validate SSN format (optional validation)
+            const ssnClean = ssnVal.replace(/-/g, '');
+            if (ssnClean.length !== 4 && ssnClean.length !== 9) {
+                showToast('Please enter either last 4 digits or full 9-digit SSN', 'error');
+                return;
+            }
+            
+            // Validate DOB format (YYYY-MM-DD)
+            const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!dobRegex.test(dobVal)) {
+                showToast('Please enter DOB in YYYY-MM-DD format', 'error');
+                return;
+            }
+            
+            searchParticipant(nameVal, ssnVal, dobVal);
+        });
+    }
+    
+    // Clear button
+    const clearBtn = document.getElementById('clearBtn');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            document.getElementById('participantName').value = '';
+            document.getElementById('participantSSN').value = '';
+            document.getElementById('participantDOB').value = '';
+            document.getElementById('liveResultArea').style.display = 'none';
+            showToast('Form cleared', 'info');
+        });
+    }
+    
+    // Demo button
+    const demoBtn = document.getElementById('mockDemoBtn');
+    if (demoBtn) {
+        demoBtn.addEventListener('click', function() {
+            const sample = { name: "John Smith", ssn: "123-45-6789", dob: "1985-03-15" };
+            const nameField = document.getElementById('participantName');
+            const ssnField = document.getElementById('participantSSN');
+            const dobField = document.getElementById('participantDOB');
+            
+            if (nameField) nameField.value = sample.name;
+            if (ssnField) ssnField.value = sample.ssn;
+            if (dobField) dobField.value = sample.dob;
+            
+            searchParticipant(sample.name, sample.ssn, sample.dob);
+        });
+    }
+    
+    // Refresh button
+    const refreshBtn = document.getElementById('refreshRecentBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            loadRecentParticipants();
+            showToast('Refreshed recent participants list', 'info');
+        });
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('participantModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+    
+    // Initial load
+    loadRecentParticipants();
+    
+    console.log('401(k) Compass Intelligence Platform — Connected to API backend');
+</script>
+</body>
+</html>

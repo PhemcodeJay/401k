@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>401k Compass | Search History & Audit Trail</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eff3f8 0%, #e4eaf2 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.8rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .history-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .history-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1.2rem;
+        }
+
+        .title-section h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f2f48, #2c5282);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .sub-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(46, 125, 230, 0.1);
+            padding: 0.25rem 1rem;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #2c5282;
+            margin-top: 0.4rem;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .back-btn, .export-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.7rem 1.6rem;
+            border-radius: 48px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #2c3e66;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .back-btn:hover, .export-btn:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .clear-btn {
+            background: white;
+            border: 1px solid #e2b3a2;
+            padding: 0.7rem 1.6rem;
+            border-radius: 48px;
+            font-weight: 600;
+            color: #b13e3e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            background: #fff5f2;
+            border-color: #c96a5a;
+            transform: translateY(-2px);
+        }
+
+        .refresh-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.7rem 1.6rem;
+            border-radius: 48px;
+            font-weight: 600;
+            color: #2c3e66;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .refresh-btn:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1rem 1.6rem;
+            flex: 1;
+            min-width: 140px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.2s;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e3a5f;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5f7392;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 60px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #f8fafc;
+            padding: 0.3rem 1rem;
+            border-radius: 48px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #2d3a5e;
+        }
+
+        .filter-group input, .filter-group select {
+            border: none;
+            background: transparent;
+            padding: 0.6rem 0;
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .date-range {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .reset-filter-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reset-filter-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .timeline-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 24px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e9edf2;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .history-card:hover {
+            transform: translateX(6px);
+            box-shadow: 0 12px 22px -8px rgba(0, 0, 0, 0.1);
+            border-color: #cbdde9;
+        }
+
+        .card-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 1.2rem 1.6rem;
+            gap: 1rem;
+            border-bottom: 1px solid #f0f4fa;
+        }
+
+        .card-row:last-child {
+            border-bottom: none;
+        }
+
+        .history-badge {
+            width: 48px;
+            height: 48px;
+            background: #eef2ff;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .history-content {
+            flex: 4;
+            min-width: 200px;
+        }
+
+        .history-name {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #0f2b3f;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .history-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 0.3rem;
+            font-size: 0.75rem;
+            color: #5b6e8c;
+        }
+
+        .history-detail {
+            flex: 2;
+            min-width: 180px;
+            background: #fafcff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .history-timestamp {
+            font-family: monospace;
+            font-size: 0.75rem;
+            background: #f8fafc;
+            padding: 0.25rem 0.8rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 0 2px #e2f0e8;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 40px;
+            color: #5b6e8c;
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2c5282;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293bdd;
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 9999;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-message.success {
+            background: #2c6e2cdd;
+        }
+
+        .toast-message.error {
+            background: #dc2626dd;
+        }
+
+        .toast-message.info {
+            background: #2c5282dd;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1f3b6b;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #1e293b;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            width: 140px;
+            color: #2c5282;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #1e293b;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .filter-section {
+                border-radius: 28px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .card-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .detail-label {
+                width: 100px;
+            }
+        }
+
+        .action-icon {
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 4px 8px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .action-icon:hover {
+            background: #f1f5f9;
+        }
+
+        .delete-icon {
+            color: #dc2626;
+        }
+
+        .delete-icon:hover {
+            background: #fee2e2;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1rem;
+        }
+
+        .pagination button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination span {
+            font-weight: 600;
+            color: #2c5282;
+        }
+    </style>
+</head>
+<body>
+<div class="history-container">
+    <div class="history-header">
+        <div class="title-section">
+            <h1>📜 Search History & Audit Trail</h1>
+            <div class="sub-badge">
+                <span>🔍</span> Complete lookup records · Compliance ready · Real data from database
+            </div>
+        </div>
+        <div class="action-group">
+            <button class="export-btn" id="exportHistoryBtn">📥 Export CSV</button>
+            <button class="refresh-btn" id="refreshHistoryBtn">🔄 Refresh</button>
+            <a href="/" class="back-btn" id="backToSearchBtn">← Back to Search</a>
+            <a href="/dashboard" class="back-btn" id="backToDashboardBtn">📊 Dashboard</a>
+            <button class="clear-btn" id="clearHistoryBtn">🗑️ Clear all history</button>
+        </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-number" id="totalSearches">0</div><div class="stat-label">Total searches</div></div>
+        <div class="stat-card"><div class="stat-number" id="uniqueNames">0</div><div class="stat-label">Unique participants</div></div>
+        <div class="stat-card"><div class="stat-number" id="lastWeekCount">0</div><div class="stat-label">Last 7 days</div></div>
+        <div class="stat-card"><div class="stat-number" id="bulkCount">0</div><div class="stat-label">Bulk imports</div></div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-section">
+        <div class="filter-group">
+            <label>🔎 Name / SSN / Provider</label>
+            <input type="text" id="searchInput" placeholder="Filter by name, SSN, provider, or ID...">
+        </div>
+        <div class="filter-group">
+            <label>📅 Date range</label>
+            <div class="date-range">
+                <input type="date" id="startDate" style="border:1px solid #e2e8f0; border-radius: 30px; padding: 0.4rem 0.8rem;">
+                <span>—</span>
+                <input type="date" id="endDate" style="border:1px solid #e2e8f0; border-radius: 30px; padding: 0.4rem 0.8rem;">
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>🏢 Provider</label>
+            <select id="providerFilter">
+                <option value="">All providers</option>
+            </select>
+        </div>
+        <button class="reset-filter-btn" id="resetHistoryFiltersBtn">Reset filters ↺</button>
+    </div>
+
+    <!-- HISTORY CARDS -->
+    <div id="historyCardsContainer" class="timeline-grid">
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 1rem; color: #5b6e8c;">Loading search history from database...</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination">
+        <button id="prevPageBtn" disabled>← Previous</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button id="nextPageBtn" disabled>Next →</button>
+    </div>
+</div>
+
+<!-- Modal for participant details -->
+<div id="participantModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div class="modal-header" id="modalTitle">Participant Details</div>
+        <div class="modal-body" id="modalBody">
+            Loading...
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+            <button class="back-btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allHistoryEntries = [];
+    let filteredEntries = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+
+    function showToast(message, type = 'info') {
+        const existingToast = document.querySelector('.toast-message');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast-message';
+        if (type === 'success') toast.classList.add('success');
+        if (type === 'error') toast.classList.add('error');
+        if (type === 'info') toast.classList.add('info');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function formatTimestamp(timestamp) {
+        if (!timestamp) return 'N/A';
+        const date = new Date(timestamp);
+        return date.toLocaleString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            year: 'numeric', 
+            hour: '2-digit', 
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    }
+
+    function getRelativeTime(timestamp) {
+        if (!timestamp) return 'Unknown';
+        const date = new Date(timestamp);
+        const now = new Date();
+        const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return 'Yesterday';
+        if (diffDays < 7) return `${diffDays} days ago`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+        return `${Math.floor(diffDays / 30)} months ago`;
+    }
+
+    function getStatusType(historyText, batchId) {
+        if (batchId) return { color: "#8b5cf6", label: "📦 Bulk Import" };
+        if (!historyText) return { color: "#2b9e5e", label: "✓ Standard" };
+        const text = historyText.toLowerCase();
+        if (text.includes('bulk')) return { color: "#8b5cf6", label: "📦 Bulk Search" };
+        if (text.includes('brute')) return { color: "#e28c3b", label: "⚠️ Brute Force" };
+        if (text.includes('export')) return { color: "#3b82f6", label: "📎 Export" };
+        if (text.includes('error')) return { color: "#c2410c", label: "⚠️ Error" };
+        if (text.includes('api')) return { color: "#8b5cf6", label: "⚙️ API" };
+        return { color: "#2b9e5e", label: "✓ Standard" };
+    }
+
+    function updateStats() {
+        const total = allHistoryEntries.length;
+        const uniqueNames = new Set(allHistoryEntries.map(e => e.name).filter(n => n)).size;
+        
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        const lastWeekCount = allHistoryEntries.filter(e => {
+            if (!e.search_timestamp) return false;
+            return new Date(e.search_timestamp) >= sevenDaysAgo;
+        }).length;
+        
+        const bulkCount = allHistoryEntries.filter(e => e.batch_id && e.batch_id !== '').length;
+
+        document.getElementById('totalSearches').innerText = total;
+        document.getElementById('uniqueNames').innerText = uniqueNames;
+        document.getElementById('lastWeekCount').innerText = lastWeekCount;
+        document.getElementById('bulkCount').innerText = bulkCount;
+    }
+
+    function updateProviderFilter() {
+        const providers = new Set(allHistoryEntries.map(e => e.service_provider).filter(p => p));
+        const select = document.getElementById('providerFilter');
+        const currentValue = select.value;
+        
+        select.innerHTML = '<option value="">All providers</option>';
+        Array.from(providers).sort().forEach(provider => {
+            select.innerHTML += `<option value="${escapeHtml(provider)}">${escapeHtml(provider)}</option>`;
+        });
+        
+        if (currentValue) select.value = currentValue;
+    }
+
+    function renderHistoryCards() {
+        const container = document.getElementById('historyCardsContainer');
+        if (!container) return;
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedEntries = filteredEntries.slice(startIndex, endIndex);
+
+        if (filteredEntries.length === 0) {
+            container.innerHTML = `<div class="no-results">✨ No search history found. Try searching for participants first.</div>`;
+            document.getElementById('pagination').style.display = 'none';
+            return;
+        }
+
+        document.getElementById('pagination').style.display = 'flex';
+        const totalPages = Math.ceil(filteredEntries.length / itemsPerPage);
+        document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('prevPageBtn').disabled = currentPage === 1;
+        document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+
+        container.innerHTML = paginatedEntries.map(entry => {
+            const status = getStatusType(entry.history, entry.batch_id);
+            const timestamp = entry.search_timestamp;
+            const isBulk = entry.batch_id && entry.batch_id !== '';
+            
+            return `
+                <div class="history-card" data-id="${entry.id}" data-name="${entry.name}">
+                    <div class="card-row">
+                        <div class="history-badge">
+                            ${isBulk ? '📦' : '🔍'}
+                        </div>
+                        <div class="history-content">
+                            <div class="history-name">
+                                <span>${escapeHtml(entry.name || 'Unknown')}</span>
+                                <span class="history-timestamp">
+                                    <span class="status-indicator" style="background: ${status.color};"></span>
+                                    ${status.label}
+                                </span>
+                            </div>
+                            <div class="history-meta">
+                                <span>🆔 SSN: ${escapeHtml(entry.ssn || 'N/A')}</span>
+                                <span>🎂 DOB: ${escapeHtml(entry.dob || 'N/A')}</span>
+                                <span>🏢 ${escapeHtml(entry.service_provider || 'Unknown Provider')}</span>
+                            </div>
+                            ${isBulk ? `<div class="history-meta"><span>📦 Batch ID: ${escapeHtml(entry.batch_id)}</span></div>` : ''}
+                        </div>
+                        <div class="history-detail">
+                            <div style="font-weight: 600; font-size:0.8rem;">📋 Activity</div>
+                            <div style="font-size:0.75rem; color:#2d3a5e;">${escapeHtml(entry.history || 'Search performed')}</div>
+                        </div>
+                        <div style="min-width: 160px; text-align: right;">
+                            <div style="font-weight:600; font-size:0.8rem;">${formatTimestamp(timestamp)}</div>
+                            <div style="font-size:0.7rem; color:#6c7e9e;">${getRelativeTime(timestamp)}</div>
+                            <div style="margin-top: 8px;">
+                                <button class="action-icon" data-view-detail="${entry.id}" style="font-size:0.7rem;">🔍 View Details</button>
+                                <button class="action-icon delete-icon" data-delete="${entry.id}" style="font-size:0.7rem;">🗑️ Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // View details handlers
+        document.querySelectorAll('[data-view-detail]').forEach(el => {
+            el.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const id = parseInt(el.getAttribute('data-view-detail'));
+                await viewParticipantDetails(id);
+            });
+        });
+        
+        // Delete individual record handlers
+        document.querySelectorAll('[data-delete]').forEach(el => {
+            el.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const id = parseInt(el.getAttribute('data-delete'));
+                if (confirm('Delete this search record? This action cannot be undone.')) {
+                    await deleteParticipant(id);
+                }
+            });
+        });
+    }
+
+    async function viewParticipantDetails(participantId) {
+        const modal = document.getElementById('participantModal');
+        const modalBody = document.getElementById('modalBody');
+        
+        modal.style.display = 'flex';
+        modalBody.innerHTML = '<div style="text-align: center;">Loading participant details...</div>';
+        
+        try {
+            const response = await fetch(`/api/participant-data/${participantId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const p = data.participant;
+                modalBody.innerHTML = `
+                    <div class="detail-row">
+                        <div class="detail-label">Name:</div>
+                        <div class="detail-value">${escapeHtml(p.name)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">SSN:</div>
+                        <div class="detail-value">${escapeHtml(p.ssn)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">DOB:</div>
+                        <div class="detail-value">${escapeHtml(p.dob)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Plan ID:</div>
+                        <div class="detail-value">${escapeHtml(p.plan_id)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Service Provider:</div>
+                        <div class="detail-value">${escapeHtml(p.service_provider)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Search Timestamp:</div>
+                        <div class="detail-value">${formatTimestamp(p.search_timestamp)}</div>
+                    </div>
+                    <hr style="margin: 1rem 0;">
+                    <div class="detail-row">
+                        <div class="detail-label">Personal Info:</div>
+                        <div class="detail-value">${escapeHtml(p.personal_info)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Financial Details:</div>
+                        <div class="detail-value">${escapeHtml(p.financial_details)}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Activity Records:</div>
+                        <div class="detail-value">${escapeHtml(p.activity_records)}</div>
+                    </div>
+                `;
+                document.getElementById('modalTitle').innerHTML = `Participant: ${escapeHtml(p.name)}`;
+            } else {
+                modalBody.innerHTML = `<div style="color: red;">Error: ${data.message}</div>`;
+            }
+        } catch (error) {
+            modalBody.innerHTML = `<div style="color: red;">Error loading participant details: ${error.message}</div>`;
+        }
+    }
+
+    async function deleteParticipant(participantId) {
+        try {
+            const response = await fetch(`/api/participant/${participantId}`, {
+                method: 'DELETE'
+            });
+            
+            if (response.ok) {
+                showToast('Record deleted successfully', 'success');
+                await loadHistory();
+            } else {
+                throw new Error('Failed to delete');
+            }
+        } catch (error) {
+            console.error('Error deleting:', error);
+            showToast('Error deleting record', 'error');
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('participantModal').style.display = 'none';
+    }
+
+    async function loadHistory() {
+        const container = document.getElementById('historyCardsContainer');
+        container.innerHTML = `<div class="loading-container">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 1rem; color: #5b6e8c;">Loading search history from database...</p>
+        </div>`;
+        
+        try {
+            const response = await fetch('/api/participants/all');
+            if (!response.ok) throw new Error('Failed to fetch history');
+            
+            const history = await response.json();
+            allHistoryEntries = history;
+            filteredEntries = [...allHistoryEntries];
+            
+            updateStats();
+            updateProviderFilter();
+            currentPage = 1;
+            applyFilters();
+            
+            if (allHistoryEntries.length === 0) {
+                container.innerHTML = `<div class="no-results">📭 No search history found. Try searching for participants first.</div>`;
+                document.getElementById('pagination').style.display = 'none';
+                return;
+            }
+            
+            showToast(`✅ Loaded ${allHistoryEntries.length} history records`, 'success');
+            
+        } catch (error) {
+            console.error('Error loading history:', error);
+            container.innerHTML = `<div class="no-results">❌ Error loading history. Please check your connection and try again.</div>`;
+            showToast('Error loading search history from server', 'error');
+        }
+    }
+
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput')?.value.toLowerCase().trim() || '';
+        const startDateStr = document.getElementById('startDate')?.value;
+        const endDateStr = document.getElementById('endDate')?.value;
+        const providerFilter = document.getElementById('providerFilter')?.value || '';
+        
+        let startDate = startDateStr ? new Date(startDateStr) : null;
+        let endDate = endDateStr ? new Date(endDateStr) : null;
+        if (endDate) {
+            endDate.setHours(23, 59, 59, 999);
+        }
+        if (startDate) startDate.setHours(0, 0, 0, 0);
+        
+        filteredEntries = allHistoryEntries.filter(entry => {
+            let matches = true;
+            
+            if (searchTerm) {
+                const haystack = `${entry.name || ''} ${entry.ssn || ''} ${entry.service_provider || ''} ${entry.history || ''} ${entry.id || ''}`.toLowerCase();
+                if (!haystack.includes(searchTerm)) matches = false;
+            }
+            
+            if (providerFilter && entry.service_provider !== providerFilter) {
+                matches = false;
+            }
+            
+            if (startDate || endDate) {
+                const entryDate = entry.search_timestamp ? new Date(entry.search_timestamp) : null;
+                if (entryDate) {
+                    if (startDate && entryDate < startDate) matches = false;
+                    if (endDate && entryDate > endDate) matches = false;
+                } else {
+                    matches = false;
+                }
+            }
+            
+            return matches;
+        });
+        
+        currentPage = 1;
+        renderHistoryCards();
+        updateStats();
+        showToast(`Showing ${filteredEntries.length} of ${allHistoryEntries.length} records`, 'info');
+    }
+    
+    function resetFilters() {
+        const searchInput = document.getElementById('searchInput');
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+        const providerFilter = document.getElementById('providerFilter');
+        
+        if (searchInput) searchInput.value = '';
+        if (startDate) startDate.value = '';
+        if (endDate) endDate.value = '';
+        if (providerFilter) providerFilter.value = '';
+        
+        filteredEntries = [...allHistoryEntries];
+        currentPage = 1;
+        renderHistoryCards();
+        showToast('All filters cleared — showing full history', 'info');
+    }
+    
+    async function clearAllHistory() {
+        if (!confirm('⚠️ Permanently delete ALL search history? This action cannot be undone.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch('/clear-history', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                await loadHistory();
+                showToast('🗑️ All search history cleared successfully', 'success');
+            } else {
+                throw new Error('Failed to clear history');
+            }
+        } catch (error) {
+            console.error('Error clearing history:', error);
+            showToast('Error clearing history. Please try again.', 'error');
+        }
+    }
+    
+    async function exportToCSV() {
+        if (filteredEntries.length === 0) {
+            showToast('No records to export', 'error');
+            return;
+        }
+        
+        // Create CSV content
+        const headers = ['ID', 'Name', 'SSN', 'DOB', 'Service Provider', 'Plan ID', 'History', 'Search Timestamp', 'Batch ID'];
+        const rows = filteredEntries.map(entry => [
+            entry.id,
+            entry.name || '',
+            entry.ssn || '',
+            entry.dob || '',
+            entry.service_provider || '',
+            entry.plan_id || '',
+            entry.history || '',
+            entry.search_timestamp || '',
+            entry.batch_id || ''
+        ]);
+        
+        const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `search_history_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showToast(`Exported ${filteredEntries.length} records to CSV`, 'success');
+    }
+    
+    // Event listeners
+    document.getElementById('searchInput')?.addEventListener('input', applyFilters);
+    document.getElementById('startDate')?.addEventListener('change', applyFilters);
+    document.getElementById('endDate')?.addEventListener('change', applyFilters);
+    document.getElementById('providerFilter')?.addEventListener('change', applyFilters);
+    document.getElementById('resetHistoryFiltersBtn')?.addEventListener('click', resetFilters);
+    document.getElementById('clearHistoryBtn')?.addEventListener('click', clearAllHistory);
+    document.getElementById('refreshHistoryBtn')?.addEventListener('click', loadHistory);
+    document.getElementById('exportHistoryBtn')?.addEventListener('click', exportToCSV);
+    document.getElementById('prevPageBtn')?.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderHistoryCards();
+        }
+    });
+    document.getElementById('nextPageBtn')?.addEventListener('click', () => {
+        const totalPages = Math.ceil(filteredEntries.length / itemsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderHistoryCards();
+        }
+    });
+    
+    // Load history on page load
+    loadHistory();
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('participantModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+    
+    console.log('Search History Dashboard — Connected to Flask backend API');
+</script>
+</body>
+</html>

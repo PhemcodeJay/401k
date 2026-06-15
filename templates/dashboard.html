@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>401k Compass | Participant Intelligence Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4fa 0%, #e6edf6 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.8rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a2c42, #2c5282);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .title-section .badge {
+            display: inline-block;
+            background: rgba(46, 125, 230, 0.12);
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c5282;
+            margin-top: 0.4rem;
+        }
+
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem 1.8rem;
+            flex: 1;
+            min-width: 150px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 22px -8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1e3a5f;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5b6e8c;
+        }
+
+        .filter-bar {
+            background: white;
+            border-radius: 60px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e9edf2;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #f8fafc;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #2d3a5e;
+        }
+
+        .filter-group input, .filter-group select {
+            border: none;
+            background: transparent;
+            padding: 0.6rem 0;
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .reset-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .participant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .participant-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .participant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.15);
+            border-color: #cbd5e1;
+        }
+
+        .card-header {
+            background: linear-gradient(105deg, #f8fafc, #ffffff);
+            padding: 1.2rem 1.5rem;
+            border-bottom: 2px solid #eef2ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .participant-name {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #0f2b3f;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .participant-id {
+            font-size: 0.7rem;
+            background: #eef2ff;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            color: #2c5282;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            border-bottom: 1px dashed #edf2f7;
+            padding-bottom: 0.5rem;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #6c7e9e;
+            letter-spacing: 0.3px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #1a2c42;
+            font-size: 0.9rem;
+        }
+
+        .provider-badge {
+            background: #e6f7ec;
+            color: #2c6e2c;
+            padding: 0.2rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .financial-details {
+            background: #fafcff;
+            border-radius: 20px;
+            padding: 0.7rem;
+            margin-top: 0.3rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #ecf3fa;
+        }
+
+        .export-btn, .register-btn, .login-btn, .delete-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .export-btn {
+            color: #2c3e66;
+        }
+
+        .register-btn {
+            color: #2c6e2c;
+            border-color: #90be90;
+        }
+
+        .register-btn:hover {
+            background: #e6f7ec;
+            border-color: #2c6e2c;
+            transform: scale(0.96);
+        }
+
+        .login-btn {
+            color: #2c5282;
+            border-color: #90aec6;
+        }
+
+        .login-btn:hover {
+            background: #e6f0f7;
+            border-color: #2c5282;
+            transform: scale(0.96);
+        }
+
+        .delete-btn {
+            color: #dc2626;
+            border-color: #f5c6cb;
+        }
+
+        .delete-btn:hover {
+            background: #f8d7da;
+            border-color: #dc2626;
+            transform: scale(0.96);
+        }
+
+        .export-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            transform: scale(0.96);
+        }
+
+        .back-button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.7rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #2c3e66;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            background: #f1f5f9;
+            transform: translateX(-3px);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 40px;
+            color: #5b6e8c;
+            grid-column: 1 / -1;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #2c5282;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 3rem;
+            grid-column: 1 / -1;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293bdd;
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 9999;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-message.success {
+            background: #2c6e2cdd;
+        }
+
+        .toast-message.error {
+            background: #dc2626dd;
+        }
+
+        .toast-message.warning {
+            background: #e67e22dd;
+        }
+
+        .toast-message.info {
+            background: #2c5282dd;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .refresh-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .refresh-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .status-badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .status-registered {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-unregistered {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .selection-bar {
+            background: white;
+            border-radius: 60px;
+            padding: 0.5rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #2c3e66;
+            cursor: pointer;
+        }
+
+        .batch-badge {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1rem;
+        }
+
+        .pagination button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination span {
+            font-weight: 600;
+            color: #2c5282;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 2px solid #eef2ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            border-radius: 32px 32px 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            color: #1a2c42;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            color: #dc2626;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .info-section {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-section h3 {
+            font-size: 0.85rem;
+            color: #5b6e8c;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .info-label-modal {
+            font-weight: 600;
+            color: #2c3e66;
+        }
+
+        .info-value-modal {
+            color: #1a2c42;
+            word-break: break-word;
+        }
+
+        .credentials-box {
+            background: #fefce8;
+            border: 1px solid #fde047;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .credentials-box h4 {
+            color: #854d0e;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .suggested-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .suggested-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-family: monospace;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .suggested-item:hover {
+            background: #e6f0f7;
+            border-color: #2c5282;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(105deg, #1f3b6b, #2c5282);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            transform: scale(0.98);
+        }
+
+        .modal-btn-secondary {
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #2c3e66;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .participant-grid {
+                grid-template-columns: 1fr;
+            }
+            .filter-bar {
+                border-radius: 28px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .selection-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 0.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="title-section">
+            <h1>📊 Participant Intelligence Dashboard</h1>
+            <div class="badge">live intelligence · redirects to provider portals · bulk management</div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button class="refresh-btn" id="refreshBtn">🔄 Refresh Data</button>
+            <a href="/" class="back-button" id="backToSearchBtn">← Back to Search</a>
+            <a href="/bulk-search" class="back-button" id="bulkSearchBtn">📦 Bulk Search</a>
+            <a href="/history" class="back-button" id="historyBtn">📜 History</a>
+        </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-row" id="statsRow">
+        <div class="stat-card" id="statTotal">
+            <div class="stat-number" id="totalCount">0</div>
+            <div class="stat-label">Total Participants</div>
+        </div>
+        <div class="stat-card" id="statProviders">
+            <div class="stat-number" id="uniqueProviders">0</div>
+            <div class="stat-label">Service Providers</div>
+        </div>
+        <div class="stat-card" id="statBalance">
+            <div class="stat-number" id="avgBalance">$0</div>
+            <div class="stat-label">Avg. 401(k) Balance</div>
+        </div>
+        <div class="stat-card" id="statRegistered">
+            <div class="stat-number" id="registeredCount">0</div>
+            <div class="stat-label">Registered Users</div>
+        </div>
+        <div class="stat-card" id="statBulk">
+            <div class="stat-number" id="bulkCount">0</div>
+            <div class="stat-label">Bulk Imported</div>
+        </div>
+    </div>
+
+    <!-- Selection Bar -->
+    <div class="selection-bar" id="selectionBar" style="display: none;">
+        <label class="checkbox-label">
+            <input type="checkbox" id="selectAllCheckbox">
+            <span>Select All</span>
+        </label>
+        <span id="selectedCount" style="color: #2c5282; font-weight: 600;">0 selected</span>
+        <div style="display: flex; gap: 0.5rem;">
+            <button class="export-btn" id="exportSelectedBtn" style="background: #2c5282; color: white;">
+                📥 Export Selected
+            </button>
+            <button class="delete-btn" id="deleteSelectedBtn" style="background: #dc2626; color: white;">
+                🗑️ Delete Selected
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>🔍 Name / SSN</label>
+            <input type="text" id="filterName" placeholder="Search by name or SSN...">
+        </div>
+        <div class="filter-group">
+            <label>🏢 Provider</label>
+            <select id="filterProvider">
+                <option value="">All providers</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>💰 Min Balance</label>
+            <input type="number" id="filterMinBalance" placeholder="$0" step="10000">
+        </div>
+        <div class="filter-group">
+            <label>✅ Status</label>
+            <select id="filterStatus">
+                <option value="">All</option>
+                <option value="registered">Registered</option>
+                <option value="unregistered">Not Registered</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>📦 Source</label>
+            <select id="filterSource">
+                <option value="">All</option>
+                <option value="single">Single Search</option>
+                <option value="bulk">Bulk Import</option>
+            </select>
+        </div>
+        <button class="reset-btn" id="resetFiltersBtn">Reset filters ↺</button>
+    </div>
+
+    <!-- PARTICIPANT CARDS GRID -->
+    <div id="participantGrid" class="participant-grid">
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 1rem; color: #5b6e8c;">Loading participant data from database...</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination" style="display: none;">
+        <button id="prevPageBtn" disabled>← Previous</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button id="nextPageBtn" disabled>Next →</button>
+    </div>
+</div>
+
+<!-- Modal for Registration/Login Preview -->
+<div id="actionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><span id="modalIcon">📝</span> <span id="modalTitle">Participant Details</span></h2>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <div style="text-align: center; padding: 2rem;">
+                <div class="loading-spinner"></div>
+                <p>Loading participant data...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allParticipants = [];
+    let filteredParticipants = [];
+    let selectedParticipants = new Set();
+    let currentAction = null;
+    let currentParticipantId = null;
+    let currentPage = 1;
+    const itemsPerPage = 12;
+
+    function showToast(message, type = 'info') {
+        const existingToast = document.querySelector('.toast-message');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast-message';
+        if (type === 'success') toast.classList.add('success');
+        if (type === 'error') toast.classList.add('error');
+        if (type === 'warning') toast.classList.add('warning');
+        if (type === 'info') toast.classList.add('info');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function extractBalance(financialStr) {
+        if (!financialStr) return 0;
+        const match = financialStr.match(/Balance:\s*\$?([0-9,]+)/);
+        if (match) {
+            return parseFloat(match[1].replace(/,/g, ''));
+        }
+        const matchAlt = financialStr.match(/\$([0-9,]+)/);
+        if (matchAlt) {
+            return parseFloat(matchAlt[1].replace(/,/g, ''));
+        }
+        return 0;
+    }
+
+    function formatBalance(balance) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(balance);
+    }
+
+    function updateStats() {
+        const total = filteredParticipants.length;
+        const uniqueProviders = new Set(filteredParticipants.map(p => p.service_provider).filter(p => p)).size;
+        const totalBalance = filteredParticipants.reduce((sum, p) => sum + (parseFloat(p.balance) || 0), 0);
+        const avgBalanceRaw = total / (total || 1);
+        const avgBalanceFormatted = formatBalance(avgBalanceRaw);
+        const registeredCount = filteredParticipants.filter(p => p.registered === 1).length;
+        const bulkCount = filteredParticipants.filter(p => p.batch_id && p.batch_id !== '').length;
+        
+        document.getElementById('totalCount').innerText = total;
+        document.getElementById('uniqueProviders').innerText = uniqueProviders;
+        document.getElementById('avgBalance').innerHTML = avgBalanceFormatted;
+        document.getElementById('registeredCount').innerHTML = registeredCount;
+        document.getElementById('bulkCount').innerHTML = bulkCount;
+    }
+
+    async function deleteParticipant(participantId, participantName) {
+        if (confirm(`⚠️ Are you sure you want to delete ${participantName}? This action cannot be undone.`)) {
+            try {
+                showToast(`🗑️ Deleting ${participantName}...`, 'warning');
+                
+                const response = await fetch(`/api/participant/${participantId}`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showToast(`✅ Successfully deleted ${participantName}`, 'success');
+                    await loadParticipants();
+                } else {
+                    showToast(`❌ Failed to delete: ${data.message || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showToast(`❌ Network error while deleting`, 'error');
+            }
+        }
+    }
+
+    async function deleteSelectedParticipants() {
+        if (selectedParticipants.size === 0) {
+            showToast('No participants selected', 'warning');
+            return;
+        }
+        
+        if (confirm(`⚠️ Are you sure you want to delete ${selectedParticipants.size} participant(s)? This action cannot be undone.`)) {
+            try {
+                showToast(`🗑️ Deleting ${selectedParticipants.size} participant(s)...`, 'warning');
+                
+                const response = await fetch('/api/participants/delete-multiple', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ participant_ids: Array.from(selectedParticipants) })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showToast(`✅ Successfully deleted ${data.deleted_count} participant(s)`, 'success');
+                    selectedParticipants.clear();
+                    document.getElementById('selectionBar').style.display = 'none';
+                    await loadParticipants();
+                } else {
+                    showToast(`❌ Failed to delete: ${data.message || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showToast(`❌ Network error while deleting`, 'error');
+            }
+        }
+    }
+
+    async function exportSelectedParticipants() {
+        if (selectedParticipants.size === 0) {
+            showToast('No participants selected for export', 'warning');
+            return;
+        }
+        
+        const selectedData = allParticipants.filter(p => selectedParticipants.has(p.id));
+        
+        // Create CSV content
+        const headers = ['ID', 'Name', 'SSN', 'DOB', 'Service Provider', 'Plan ID', 'Financial Details', 'Personal Info', 'Activity Records', 'Search Timestamp', 'Batch ID'];
+        const rows = selectedData.map(p => [
+            p.id,
+            p.name || '',
+            p.ssn || '',
+            p.dob || '',
+            p.service_provider || '',
+            p.plan_id || '',
+            p.financial_details || '',
+            p.personal_info || '',
+            p.activity_records || '',
+            p.search_timestamp || '',
+            p.batch_id || ''
+        ]);
+        
+        const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `selected_participants_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showToast(`✅ Exported ${selectedParticipants.size} participants to CSV`, 'success');
+    }
+
+    function toggleSelection(participantId, checkbox) {
+        if (checkbox.checked) {
+            selectedParticipants.add(participantId);
+        } else {
+            selectedParticipants.delete(participantId);
+        }
+        updateSelectionBar();
+    }
+    
+    function updateSelectionBar() {
+        const selectionBar = document.getElementById('selectionBar');
+        const selectedCountSpan = document.getElementById('selectedCount');
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        
+        if (selectedParticipants.size > 0) {
+            selectionBar.style.display = 'flex';
+            selectedCountSpan.innerText = `${selectedParticipants.size} selected`;
+        } else {
+            selectionBar.style.display = 'none';
+        }
+        
+        if (selectAllCheckbox) {
+            const visibleIds = filteredParticipants.map(p => p.id);
+            const selectedVisible = visibleIds.filter(id => selectedParticipants.has(id)).length;
+            selectAllCheckbox.checked = selectedVisible === visibleIds.length && visibleIds.length > 0;
+            selectAllCheckbox.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.length;
+        }
+    }
+    
+    function selectAllVisible() {
+        const visibleIds = filteredParticipants.map(p => p.id);
+        visibleIds.forEach(id => selectedParticipants.add(id));
+        updateSelectionBar();
+        renderCards();
+    }
+    
+    function deselectAll() {
+        selectedParticipants.clear();
+        updateSelectionBar();
+        renderCards();
+    }
+
+    async function openModal(participantId, action) {
+        currentAction = action;
+        currentParticipantId = participantId;
+        
+        const modal = document.getElementById('actionModal');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (action === 'register') {
+            modalIcon.innerHTML = '📝';
+            modalTitle.innerHTML = 'Register Participant';
+        } else {
+            modalIcon.innerHTML = '🔑';
+            modalTitle.innerHTML = 'Login Participant';
+        }
+        
+        modal.style.display = 'flex';
+        
+        try {
+            const response = await fetch(`/api/participant-data/${participantId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                renderModalContent(data, action);
+            } else {
+                document.getElementById('modalBody').innerHTML = `<div style="text-align: center; padding: 2rem; color: #dc2626;">❌ Error loading participant data</div>`;
+            }
+        } catch (error) {
+            console.error('Error loading participant data:', error);
+            document.getElementById('modalBody').innerHTML = `<div style="text-align: center; padding: 2rem; color: #dc2626;">❌ Network error loading data</div>`;
+        }
+    }
+    
+    function renderModalContent(data, action) {
+        const p = data.participant;
+        const provider = data.provider;
+        const creds = data.credentials;
+        
+        const isRegister = action === 'register';
+        const redirectUrl = isRegister ? provider.registration_url : provider.login_url;
+        
+        const modalBody = document.getElementById('modalBody');
+        
+        modalBody.innerHTML = `
+            <div class="info-section">
+                <h3>👤 Participant Information</h3>
+                <div class="info-grid">
+                    <span class="info-label-modal">Name:</span>
+                    <span class="info-value-modal">${escapeHtml(p.name)}</span>
+                    <span class="info-label-modal">SSN:</span>
+                    <span class="info-value-modal">${escapeHtml(p.ssn)}</span>
+                    <span class="info-label-modal">Date of Birth:</span>
+                    <span class="info-value-modal">${escapeHtml(p.dob)}</span>
+                    <span class="info-label-modal">Plan ID:</span>
+                    <span class="info-value-modal">${escapeHtml(p.plan_id || 'N/A')}</span>
+                    <span class="info-label-modal">Service Provider:</span>
+                    <span class="info-value-modal">${escapeHtml(provider.name)}</span>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>💰 Financial Details</h3>
+                <div class="info-grid">
+                    <span class="info-label-modal">Balance:</span>
+                    <span class="info-value-modal">${escapeHtml(p.financial_details || 'N/A')}</span>
+                    <span class="info-label-modal">Personal Info:</span>
+                    <span class="info-value-modal">${escapeHtml((p.personal_info || '').substring(0, 100))}</span>
+                </div>
+            </div>
+            
+            <div class="credentials-box">
+                <h4>${isRegister ? '🔐 Suggested Credentials for Registration' : '💡 Suggested Username for Login'}</h4>
+                ${isRegister ? `
+                    <div>
+                        <strong>Suggested Usernames:</strong>
+                        <div class="suggested-list">
+                            ${creds.suggested_usernames.map(u => `<span class="suggested-item" onclick="copyToClipboard('${escapeHtml(u)}')">${escapeHtml(u)}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div style="margin-top: 0.75rem;">
+                        <strong>Suggested Passwords:</strong>
+                        <div class="suggested-list">
+                            ${creds.suggested_passwords.map(pw => `<span class="suggested-item" onclick="copyToClipboard('${escapeHtml(pw)}')">${escapeHtml(pw)}</span>`).join('')}
+                        </div>
+                    </div>
+                ` : `
+                    <div>
+                        <strong>Suggested Username:</strong>
+                        <div class="suggested-list">
+                            ${creds.existing_username ? 
+                                `<span class="suggested-item" onclick="copyToClipboard('${escapeHtml(creds.existing_username)}')">${escapeHtml(creds.existing_username)}</span>` : 
+                                creds.suggested_usernames.slice(0, 3).map(u => `<span class="suggested-item" onclick="copyToClipboard('${escapeHtml(u)}')">${escapeHtml(u)}</span>`).join('')
+                            }
+                        </div>
+                    </div>
+                    <div style="margin-top: 0.75rem; font-size: 0.8rem; color: #5b6e8c;">
+                        💡 Tip: You can also try common passwords like birthdate + name
+                    </div>
+                `}
+            </div>
+            
+            <div class="modal-actions">
+                <a href="${redirectUrl || '#'}" target="_blank" class="modal-btn modal-btn-primary" ${!redirectUrl ? 'style="opacity:0.5; pointer-events:none;"' : ''}>
+                    ${isRegister ? '📝 Go to Registration Page' : '🔑 Go to Login Page'} →
+                </a>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+            ${!redirectUrl ? '<p style="color: #dc2626; font-size: 0.7rem; margin-top: 0.5rem;">⚠️ No redirect URL configured for this provider</p>' : ''}
+        `;
+    }
+    
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        showToast(`✅ Copied "${text}" to clipboard`, 'success');
+    }
+    
+    function closeModal() {
+        document.getElementById('actionModal').style.display = 'none';
+        currentAction = null;
+        currentParticipantId = null;
+    }
+
+    function renderCards() {
+        const grid = document.getElementById('participantGrid');
+        if (!grid) return;
+        
+        if (filteredParticipants.length === 0) {
+            grid.innerHTML = `<div class="no-results">✨ No participants match current filters. Try resetting or adjusting criteria.</div>`;
+            document.getElementById('pagination').style.display = 'none';
+            updateStats();
+            return;
+        }
+        
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedParticipants = filteredParticipants.slice(startIndex, endIndex);
+        
+        const totalPages = Math.ceil(filteredParticipants.length / itemsPerPage);
+        document.getElementById('pagination').style.display = 'flex';
+        document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('prevPageBtn').disabled = currentPage === 1;
+        document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+        
+        grid.innerHTML = paginatedParticipants.map(p => {
+            const isRegistered = p.registered === 1;
+            const isSelected = selectedParticipants.has(p.id);
+            const isBulk = p.batch_id && p.batch_id !== '';
+            const batchInfo = isBulk ? `<span class="batch-badge">📦 Bulk Import</span>` : '';
+            return `
+            <div class="participant-card" data-id="${p.id}">
+                <div class="card-header">
+                    <div class="participant-name">
+                        <input type="checkbox" class="participant-checkbox" data-id="${p.id}" ${isSelected ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer;">
+                        <span>👤</span> ${escapeHtml(p.name)}
+                        <span class="participant-id">ID: ${p.id}</span>
+                        <span class="status-badge ${isRegistered ? 'status-registered' : 'status-unregistered'}">
+                            ${isRegistered ? '✓ Registered' : '○ Not Registered'}
+                        </span>
+                        ${batchInfo}
+                    </div>
+                    <div class="provider-badge">${escapeHtml(p.service_provider || 'Unknown')}</div>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">🆔 SSN / DOB</span>
+                        <span class="info-value">${escapeHtml(p.ssn || 'N/A')} · ${escapeHtml(p.dob || 'N/A')}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">📋 Plan ID</span>
+                        <span class="info-value">${escapeHtml(p.plan_id || 'N/A')}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">📧 Personal Info</span>
+                        <span class="info-value" style="font-size:0.8rem;">${escapeHtml((p.personal_info || '').substring(0, 60))}${(p.personal_info || '').length > 60 ? '…' : ''}</span>
+                    </div>
+                    <div class="financial-details">
+                        <div class="info-row" style="border-bottom: none; padding-bottom:0">
+                            <span class="info-label">💰 Financial Details</span>
+                            <span class="info-value" style="font-weight:700; color:#1f5e3a;">${formatBalance(p.balance)}</span>
+                        </div>
+                        <div style="font-size:0.7rem; color:#4a627a; margin-top:6px;">${escapeHtml((p.financial_details || '').substring(0, 80))}${(p.financial_details || '').length > 80 ? '…' : ''}</div>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">⏱️ Activity</span>
+                        <span class="info-value" style="font-size:0.8rem;">${escapeHtml((p.activity_records || '').substring(0, 60))}</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="export-btn" data-export="csv" data-id="${p.id}" data-name="${p.name}">📄 CSV</button>
+                        <button class="export-btn" data-export="excel" data-id="${p.id}" data-name="${p.name}">📊 Excel</button>
+                        <button class="export-btn" data-export="pdf" data-id="${p.id}" data-name="${p.name}">📑 PDF</button>
+                        <button class="register-btn" data-register data-id="${p.id}" data-name="${p.name}">📝 Register</button>
+                        <button class="login-btn" data-login data-id="${p.id}" data-name="${p.name}">🔑 Login</button>
+                        <button class="delete-btn" data-delete data-id="${p.id}" data-name="${p.name}">🗑️ Delete</button>
+                    </div>
+                </div>
+            </div>
+        `}).join('');
+        
+        // Attach event listeners
+        document.querySelectorAll('.participant-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                e.stopPropagation();
+                const id = parseInt(checkbox.getAttribute('data-id'));
+                toggleSelection(id, checkbox);
+            });
+        });
+        
+        document.querySelectorAll('.export-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const exportType = btn.getAttribute('data-export');
+                const participantId = btn.getAttribute('data-id');
+                const participantName = btn.getAttribute('data-name');
+                const exportUrl = `/export/${exportType}/${participantId}`;
+                window.open(exportUrl, '_blank');
+                showToast(`📁 Exporting ${exportType.toUpperCase()} for ${participantName}...`, 'info');
+            });
+        });
+        
+        document.querySelectorAll('[data-register]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const participantId = btn.getAttribute('data-id');
+                openModal(participantId, 'register');
+            });
+        });
+        
+        document.querySelectorAll('[data-login]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const participantId = btn.getAttribute('data-id');
+                openModal(participantId, 'login');
+            });
+        });
+        
+        document.querySelectorAll('[data-delete]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const participantId = btn.getAttribute('data-id');
+                const participantName = btn.getAttribute('data-name');
+                deleteParticipant(participantId, participantName);
+            });
+        });
+        
+        updateStats();
+    }
+
+    function applyFilters() {
+        const nameFilter = document.getElementById('filterName')?.value.toLowerCase().trim() || '';
+        const providerFilter = document.getElementById('filterProvider')?.value || '';
+        const minBalanceRaw = document.getElementById('filterMinBalance')?.value;
+        const minBalance = minBalanceRaw ? parseFloat(minBalanceRaw) : null;
+        const statusFilter = document.getElementById('filterStatus')?.value || '';
+        const sourceFilter = document.getElementById('filterSource')?.value || '';
+        
+        filteredParticipants = allParticipants.filter(p => {
+            let matches = true;
+            if (nameFilter && !(p.name || '').toLowerCase().includes(nameFilter) && !(p.ssn || '').includes(nameFilter)) matches = false;
+            if (providerFilter && (p.service_provider || '') !== providerFilter) matches = false;
+            if (minBalance !== null && !isNaN(minBalance) && (p.balance || 0) < minBalance) matches = false;
+            if (statusFilter === 'registered' && p.registered !== 1) matches = false;
+            if (statusFilter === 'unregistered' && p.registered !== 0) matches = false;
+            if (sourceFilter === 'bulk' && (!p.batch_id || p.batch_id === '')) matches = false;
+            if (sourceFilter === 'single' && (p.batch_id && p.batch_id !== '')) matches = false;
+            return matches;
+        });
+        
+        currentPage = 1;
+        selectedParticipants.clear();
+        updateSelectionBar();
+        renderCards();
+    }
+
+    function populateProviderFilter() {
+        const providers = [...new Set(allParticipants.map(p => p.service_provider).filter(p => p))].sort();
+        const select = document.getElementById('filterProvider');
+        if (select) {
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">All providers</option>' + providers.map(prov => `<option value="${escapeHtml(prov)}">${escapeHtml(prov)}</option>`).join('');
+            if (currentValue) select.value = currentValue;
+        }
+    }
+
+    function resetFilters() {
+        document.getElementById('filterName').value = '';
+        document.getElementById('filterProvider').value = '';
+        document.getElementById('filterMinBalance').value = '';
+        document.getElementById('filterStatus').value = '';
+        document.getElementById('filterSource').value = '';
+        filteredParticipants = [...allParticipants];
+        currentPage = 1;
+        selectedParticipants.clear();
+        updateSelectionBar();
+        renderCards();
+        showToast('All filters cleared — showing all participants', 'success');
+    }
+
+    async function loadParticipants() {
+        const grid = document.getElementById('participantGrid');
+        grid.innerHTML = `<div class="loading-container">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 1rem; color: #5b6e8c;">Loading participant data from database...</p>
+        </div>`;
+        
+        try {
+            const response = await fetch('/api/participants/all');
+            if (!response.ok) throw new Error('Failed to fetch participants');
+            
+            const participants = await response.json();
+            
+            allParticipants = participants.map(p => ({
+                ...p,
+                balance: extractBalance(p.financial_details),
+                registered: p.registered || 0
+            }));
+            
+            filteredParticipants = [...allParticipants];
+            
+            if (allParticipants.length === 0) {
+                grid.innerHTML = `<div class="no-results">📭 No participants found in database. Try searching for participants first.</div>`;
+                document.getElementById('pagination').style.display = 'none';
+                updateStats();
+                return;
+            }
+            
+            populateProviderFilter();
+            selectedParticipants.clear();
+            updateSelectionBar();
+            renderCards();
+            showToast(`✅ Loaded ${allParticipants.length} participants from database`, 'success');
+            
+        } catch (error) {
+            console.error('Error loading participants:', error);
+            grid.innerHTML = `<div class="no-results">❌ Error loading participants. Please check your connection and try again.</div>`;
+            showToast('Error loading participants from server', 'error');
+        }
+    }
+
+    // Event listeners
+    document.getElementById('filterName')?.addEventListener('input', applyFilters);
+    document.getElementById('filterProvider')?.addEventListener('change', applyFilters);
+    document.getElementById('filterMinBalance')?.addEventListener('input', applyFilters);
+    document.getElementById('filterStatus')?.addEventListener('change', applyFilters);
+    document.getElementById('filterSource')?.addEventListener('change', applyFilters);
+    document.getElementById('resetFiltersBtn')?.addEventListener('click', resetFilters);
+    document.getElementById('refreshBtn')?.addEventListener('click', loadParticipants);
+    document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => {
+        if (e.target.checked) selectAllVisible();
+        else deselectAll();
+    });
+    document.getElementById('deleteSelectedBtn')?.addEventListener('click', deleteSelectedParticipants);
+    document.getElementById('exportSelectedBtn')?.addEventListener('click', exportSelectedParticipants);
+    document.getElementById('prevPageBtn')?.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderCards();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+    document.getElementById('nextPageBtn')?.addEventListener('click', () => {
+        const totalPages = Math.ceil(filteredParticipants.length / itemsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderCards();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+    
+    document.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('actionModal')) {
+            closeModal();
+        }
+    });
+    
+    // Initial load
+    loadParticipants();
+    
+    console.log('Participant Dashboard — Enhanced with pagination, bulk export, and source filtering');
+</script>
+</body>
+</html>

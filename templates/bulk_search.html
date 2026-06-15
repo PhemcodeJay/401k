@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>401k Compass | Bulk Participant Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4fa 0%, #e6edf6 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.8rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a2c42, #2c5282);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .title-section .badge {
+            display: inline-block;
+            background: rgba(46, 125, 230, 0.12);
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c5282;
+            margin-top: 0.4rem;
+        }
+
+        .back-button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.7rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #2c3e66;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            background: #f1f5f9;
+            transform: translateX(-3px);
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9edf2;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 24px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            background: #fafcff;
+        }
+
+        .upload-area:hover {
+            border-color: #2c5282;
+            background: #f1f5f9;
+        }
+
+        .upload-area.dragover {
+            border-color: #2c5282;
+            background: #e6f0f7;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            color: #5b6e8c;
+            margin-bottom: 1rem;
+        }
+
+        .file-info {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 16px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #1f3b6b, #2c5282);
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(105deg, #153157, #1f4270);
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2c3e66;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .jobs-list {
+            margin-top: 1rem;
+        }
+
+        .job-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+
+        .job-card:hover {
+            background: #f1f5f9;
+        }
+
+        .job-info {
+            flex: 1;
+        }
+
+        .job-filename {
+            font-weight: 700;
+            color: #1a2c42;
+            margin-bottom: 0.25rem;
+        }
+
+        .job-meta {
+            font-size: 0.75rem;
+            color: #6c7e9e;
+        }
+
+        .job-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-processing {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2c5282;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .small-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            color: #2c3e66;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .small-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .results-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            max-width: 900px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c7e9e;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .results-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #2c3e66;
+            position: sticky;
+            top: 0;
+        }
+
+        .status-success {
+            color: #065f46;
+            background: #d1fae5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.7rem;
+        }
+
+        .status-failed-badge {
+            color: #991b1b;
+            background: #fee2e2;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.7rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #2c5282;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293bdd;
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 9999;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-message.success {
+            background: #2c6e2cdd;
+        }
+
+        .toast-message.error {
+            background: #dc2626dd;
+        }
+
+        .toast-message.warning {
+            background: #e67e22dd;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .template-card {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .template-link {
+            color: #0369a1;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .template-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c7e9e;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .job-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .results-table {
+                font-size: 0.7rem;
+            }
+            .results-table th,
+            .results-table td {
+                padding: 0.4rem;
+            }
+            .progress-bar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="header">
+        <div class="title-section">
+            <h1>📦 Bulk Participant Search</h1>
+            <div class="badge">upload CSV/Excel · batch process · track progress</div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="/dashboard" class="back-button">📊 Dashboard</a>
+            <a href="/history" class="back-button">📜 History</a>
+            <a href="/" class="back-button">← Back to Search</a>
+        </div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card">
+        <h2 style="margin-bottom: 1rem; color: #1a2c42;">📁 Upload File</h2>
+        <p style="color: #5b6e8c; margin-bottom: 1.5rem;">Upload a CSV or Excel file with columns: <strong>name, ssn, dob</strong></p>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Drag & drop your file here or click to browse</div>
+            <div class="upload-text" style="font-size: 0.8rem;">Supported formats: .csv, .xlsx, .xls (Max 50MB)</div>
+            <input type="file" id="fileInput" class="file-input" accept=".csv,.xlsx,.xls">
+            <button class="btn-secondary" id="browseBtn" style="margin-top: 1rem;">Browse Files</button>
+        </div>
+        
+        <div id="fileInfo" class="file-info">
+            <strong>Selected file:</strong> <span id="selectedFileName"></span>
+            <div style="margin-top: 1rem;">
+                <button class="btn-primary" id="uploadBtn">🚀 Start Bulk Search</button>
+                <button class="btn-secondary" id="cancelFileBtn">Cancel</button>
+            </div>
+        </div>
+
+        <div class="template-card">
+            <strong>📋 Need a template?</strong>
+            <p style="margin-top: 0.5rem; font-size: 0.85rem;">Download a sample CSV file with the correct format:</p>
+            <a class="template-link" id="downloadTemplateBtn">📥 Download CSV Template</a>
+        </div>
+    </div>
+
+    <!-- Jobs List -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <h2 style="color: #1a2c42;">📋 Search Jobs</h2>
+            <button class="btn-secondary" id="refreshJobsBtn">🔄 Refresh</button>
+        </div>
+        <div id="jobsContainer">
+            <div style="text-align: center; padding: 2rem; color: #6c7e9e;">
+                <div class="loading-spinner"></div>
+                <p style="margin-top: 1rem;">Loading jobs...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div id="resultsModal" class="results-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📊 Search Results</h3>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div id="modalResults"></div>
+    </div>
+</div>
+
+<script>
+    let refreshInterval = null;
+    let currentJobId = null;
+
+    function showToast(message, type = 'info') {
+        const existingToast = document.querySelector('.toast-message');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast-message';
+        if (type === 'success') toast.classList.add('success');
+        if (type === 'error') toast.classList.add('error');
+        if (type === 'warning') toast.classList.add('warning');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return 'N/A';
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        } catch {
+            return dateString;
+        }
+    }
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const fileInfo = document.getElementById('fileInfo');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const cancelFileBtn = document.getElementById('cancelFileBtn');
+
+    let selectedFile = null;
+
+    browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+    });
+
+    uploadArea.addEventListener('click', (e) => {
+        if (e.target !== browseBtn && e.target !== uploadBtn && !fileInfo.contains(e.target)) {
+            fileInput.click();
+        }
+    });
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFile(e.target.files[0]);
+        }
+    });
+
+    cancelFileBtn.addEventListener('click', () => {
+        selectedFile = null;
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+        showToast('File selection cancelled', 'info');
+    });
+
+    function handleFile(file) {
+        const validExtensions = ['.csv', '.xlsx', '.xls'];
+        const fileName = file.name;
+        const ext = '.' + fileName.split('.').pop().toLowerCase();
+        
+        if (!validExtensions.includes(ext)) {
+            showToast('Invalid file type. Please upload CSV or Excel file.', 'error');
+            return;
+        }
+        
+        if (file.size > 50 * 1024 * 1024) {
+            showToast('File too large. Maximum size is 50MB.', 'error');
+            return;
+        }
+        
+        selectedFile = file;
+        selectedFileName.textContent = fileName;
+        fileInfo.style.display = 'block';
+    }
+
+    uploadBtn.addEventListener('click', async () => {
+        if (!selectedFile) {
+            showToast('Please select a file first', 'error');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<div class="loading-spinner"></div> Uploading...';
+        
+        try {
+            const response = await fetch('/api/bulk-upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showToast('✅ File uploaded successfully! Processing started.', 'success');
+                fileInfo.style.display = 'none';
+                selectedFile = null;
+                fileInput.value = '';
+                await loadJobs();
+            } else {
+                showToast(data.message || 'Upload failed', 'error');
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            showToast('Error uploading file. Please check if the server is running.', 'error');
+        } finally {
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '🚀 Start Bulk Search';
+        }
+    });
+
+    async function loadJobs() {
+        const container = document.getElementById('jobsContainer');
+        
+        try {
+            const response = await fetch('/api/bulk-jobs');
+            if (!response.ok) throw new Error('Failed to fetch jobs');
+            
+            const jobs = await response.json();
+            
+            if (!jobs || jobs.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 No bulk search jobs found. Upload a file to get started.</div>';
+                return;
+            }
+            
+            // Sort jobs by created_at descending (newest first)
+            jobs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            
+            container.innerHTML = jobs.map(job => {
+                const statusClass = getStatusClass(job.status);
+                const progress = job.total_records > 0 ? (job.processed_records / job.total_records * 100) : 0;
+                const errorMessage = job.error_message ? `<div style="font-size: 0.7rem; color: #dc2626; margin-top: 4px;">⚠️ Error: ${escapeHtml(job.error_message)}</div>` : '';
+                
+                return `
+                    <div class="job-card" data-job-id="${job.job_id}">
+                        <div class="job-info">
+                            <div class="job-filename">📄 ${escapeHtml(job.filename)}</div>
+                            <div class="job-meta">
+                                Created: ${formatDate(job.created_at)} · 
+                                ${job.processed_records || 0}/${job.total_records || 0} processed · 
+                                ✅ ${job.successful_records || 0} successful · 
+                                ❌ ${job.failed_records || 0} failed
+                            </div>
+                            <div class="progress-bar" style="margin-top: 8px;">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                            ${errorMessage}
+                        </div>
+                        <div>
+                            <span class="job-status ${statusClass}">
+                                ${getStatusIcon(job.status)} ${job.status.toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="job-actions">
+                            ${job.status === 'completed' ? `
+                                <button class="small-btn" onclick="viewResults('${job.job_id}')">📊 View Results</button>
+                                <a href="/api/bulk-export/${job.job_id}" class="small-btn">📥 Export CSV</a>
+                            ` : ''}
+                            ${job.status === 'failed' ? `
+                                <button class="small-btn" onclick="retryJob('${job.job_id}')">🔄 Retry</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('Error loading jobs:', error);
+            container.innerHTML = '<div class="empty-state" style="color: #dc2626;">❌ Error loading jobs. Please refresh the page.</div>';
+        }
+    }
+
+    async function retryJob(jobId) {
+        showToast('Retrying job...', 'info');
+        try {
+            const response = await fetch(`/api/bulk-job/${jobId}/retry`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showToast('Job retry started successfully', 'success');
+                await loadJobs();
+            } else {
+                showToast(data.message || 'Failed to retry job', 'error');
+            }
+        } catch (error) {
+            console.error('Error retrying job:', error);
+            showToast('Error retrying job', 'error');
+        }
+    }
+
+    function getStatusClass(status) {
+        switch(status) {
+            case 'pending': return 'status-pending';
+            case 'processing': return 'status-processing';
+            case 'completed': return 'status-completed';
+            case 'failed': return 'status-failed';
+            default: return 'status-pending';
+        }
+    }
+
+    function getStatusIcon(status) {
+        switch(status) {
+            case 'pending': return '⏳';
+            case 'processing': return '🔄';
+            case 'completed': return '✅';
+            case 'failed': return '❌';
+            default: return '⏳';
+        }
+    }
+
+    async function viewResults(jobId) {
+        const modal = document.getElementById('resultsModal');
+        const modalResults = document.getElementById('modalResults');
+        
+        modal.style.display = 'flex';
+        modalResults.innerHTML = '<div style="text-align: center; padding: 2rem;"><div class="loading-spinner"></div> Loading results...</div>';
+        
+        try {
+            const response = await fetch(`/api/bulk-job/${jobId}`);
+            const data = await response.json();
+            
+            if (data.success && data.results) {
+                const totalSuccess = data.results.filter(r => r.status === 'success').length;
+                const totalFailed = data.results.filter(r => r.status === 'failed').length;
+                
+                modalResults.innerHTML = `
+                    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 16px;">
+                        <strong>Summary:</strong> 
+                        ✅ ${totalSuccess} successful · 
+                        ❌ ${totalFailed} failed
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Row</th>
+                                    <th>Name</th>
+                                    <th>SSN</th>
+                                    <th>DOB</th>
+                                    <th>Status</th>
+                                    <th>Participant ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.results.map(r => `
+                                    <tr>
+                                        <td>${r.row_index + 1}</td>
+                                        <td>${escapeHtml(r.name)}</td>
+                                        <td>${escapeHtml(r.ssn)}</td>
+                                        <td>${escapeHtml(r.dob)}</td>
+                                        <td>
+                                            ${r.status === 'success' ? 
+                                                '<span class="status-success">✅ Success</span>' : 
+                                                `<span class="status-failed-badge">❌ Failed<br><small>${escapeHtml((r.error_message || '').substring(0, 50))}</small></span>`
+                                            }
+                                        </td>
+                                        <td>${r.participant_id || '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                modalResults.innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc2626;">❌ Error loading results</div>';
+            }
+        } catch (error) {
+            console.error('Error loading results:', error);
+            modalResults.innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc2626;">❌ Error loading results. Please try again.</div>';
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('resultsModal').style.display = 'none';
+    }
+
+    function downloadTemplate() {
+        const csvContent = 'name,ssn,dob\nJohn Doe,123-45-6789,1985-03-15\nJane Smith,987-65-4321,1990-07-22\nRobert Johnson,555-12-3456,1978-11-30';
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'bulk_search_template.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Template downloaded', 'success');
+    }
+
+    // Event listeners
+    document.getElementById('resultsModal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('resultsModal')) {
+            closeModal();
+        }
+    });
+
+    document.getElementById('refreshJobsBtn').addEventListener('click', async () => {
+        await loadJobs();
+        showToast('Jobs refreshed', 'success');
+    });
+    
+    document.getElementById('downloadTemplateBtn').addEventListener('click', downloadTemplate);
+    
+    // Auto-refresh every 5 seconds if there are processing jobs
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        
+        refreshInterval = setInterval(async () => {
+            try {
+                const response = await fetch('/api/bulk-jobs');
+                const jobs = await response.json();
+                const hasProcessingJobs = jobs.some(job => job.status === 'pending' || job.status === 'processing');
+                
+                if (hasProcessingJobs) {
+                    await loadJobs();
+                }
+            } catch (error) {
+                console.error('Auto-refresh error:', error);
+            }
+        }, 5000);
+    }
+    
+    // Initial load and start auto-refresh
+    loadJobs();
+    startAutoRefresh();
+    
+    console.log('Bulk Search Page — Connected to API backend');
+</script>
+</body>
+</html>
